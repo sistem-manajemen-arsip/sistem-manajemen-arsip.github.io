@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; style-src 'self'; script-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'">
+  <meta name="theme-color" content="#eef1f7">
+  <title>Arsip &amp; Penamaan File</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="window">
+    <header class="titlebar">
+      <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
+      <h1>Arsip &amp; Penamaan File</h1>
+      <div class="pwa">
+        <span id="pwaStatus" class="chip" role="status">Memuat…</span>
+        <button id="installBtn" type="button" class="btn small" hidden>Pasang</button>
+      </div>
+    </header>
+
+    <main>
+      <div id="notice" class="notice" role="alert" hidden></div>
+
+      <section id="view-setup">
+        <fieldset class="panel modes">
+          <legend>Cara mengarsipkan</legend>
+          <label><input type="radio" name="mode" value="individual" checked><span><b>Individual</b><small>Satu file, satu arsip</small></span></label>
+          <label><input type="radio" name="mode" value="folder"><span><b>Folder</b><small>Satu folder utama, satu arsip</small></span></label>
+          <label><input type="radio" name="mode" value="category"><span><b>Kategori</b><small>Kelompok dari pola nama file</small></span></label>
+        </fieldset>
+
+        <div class="panel">
+          <h2><span class="badge">1</span> Pilih file atau folder</h2>
+          <div id="dropzone" class="dropzone">
+            <p>Seret file atau folder ke sini</p>
+            <div class="row center">
+              <button type="button" class="btn primary" id="pickFiles">Pilih file</button>
+              <button type="button" class="btn" id="pickFolder">Tambah folder</button>
+            </div>
+            <p class="hint">Folder ditambahkan satu per satu; di desktop beberapa folder bisa diseret sekaligus. Browser dapat meminta izin akses folder lagi.</p>
+          </div>
+          <input type="file" id="fileInput" multiple hidden>
+          <input type="file" id="folderInput" webkitdirectory multiple hidden>
+          <div id="sourceList"></div>
+        </div>
+
+        <div class="panel">
+          <h2><span class="badge">2</span> Atur nama hasil</h2>
+          <div class="fields">
+            <label class="field">Urutkan file berdasarkan
+              <select id="sort">
+                <option value="original">Urutan saat dipilih</option>
+                <option value="az">Nama A → Z</option>
+                <option value="za">Nama Z → A</option>
+                <option value="numasc">Angka di nama: kecil → besar</option>
+                <option value="numdesc">Angka di nama: besar → kecil</option>
+              </select>
+              <small>Urutan ini menentukan nomor pada nama hasil.</small>
+            </label>
+            <label class="field">Nomor urut dimulai dari
+              <input type="number" id="startNumber" min="0" max="999999999" value="1" inputmode="numeric">
+              <small>Contoh: isi 25 untuk memulai dari 025.</small>
+            </label>
+            <label class="field">Jumlah digit nomor
+              <select id="digits">
+                <option value="1">1 digit (1)</option>
+                <option value="2">2 digit (01)</option>
+                <option value="3" selected>3 digit (001)</option>
+                <option value="4">4 digit (0001)</option>
+                <option value="5">5 digit (00001)</option>
+              </select>
+              <small>Otomatis bertambah bila nomornya lebih panjang.</small>
+            </label>
+            <label class="field">Ambil huruf dari nama file
+              <input type="number" id="codeLength" min="1" max="100" value="3" inputmode="numeric">
+              <small>Jumlah huruf di belakang nomor. Spasi, angka, dan tanda baca dilewati.</small>
+            </label>
+            <label class="field">Format huruf
+              <select id="letterCase">
+                <option value="upper">HURUF BESAR (ADM)</option>
+                <option value="lower">huruf kecil (adm)</option>
+                <option value="asis">Sesuai nama asli (Adm)</option>
+              </select>
+            </label>
+            <label class="field">Pemisah nomor dan kode
+              <select id="separator">
+                <option value="-">Tanda hubung (001-ADM)</option>
+                <option value="_">Garis bawah (001_ADM)</option>
+                <option value=".">Titik (001.ADM)</option>
+                <option value=" ">Spasi (001 ADM)</option>
+                <option value="">Tanpa pemisah (001ADM)</option>
+                <option value="custom">Ketik sendiri…</option>
+              </select>
+            </label>
+            <label class="field" id="customSepWrap" hidden>Pemisah buatan sendiri
+              <input type="text" id="customSeparator" maxlength="10" placeholder="mis. --">
+            </label>
+            <label class="field">Pemisah kelompok pada nama file
+              <select id="delimiterMode">
+                <option value="auto">Deteksi otomatis</option>
+                <option value="_">Garis bawah ( _ )</option>
+                <option value="-">Tanda hubung ( - )</option>
+                <option value=" ">Spasi</option>
+                <option value="custom">Ketik sendiri…</option>
+              </select>
+              <small>Dipakai di cara Kategori. Contoh: cinta_cover.pdf masuk kelompok "cinta".</small>
+            </label>
+            <label class="field" id="customWrap" hidden>Pemisah kelompok buatan sendiri
+              <input type="text" id="customDelimiter" maxlength="10" placeholder="mis. --">
+            </label>
+          </div>
+          <p class="example" id="example" aria-live="polite"></p>
+        </div>
+
+        <div class="panel">
+          <h2><span class="badge">3</span> Pilih format dan lokasi hasil</h2>
+          <p class="msg" id="modeExplain"></p>
+          <div class="fields">
+            <label class="field">Format arsip
+              <select id="format">
+                <option value="zip">ZIP</option>
+                <option value="rar">RAR (lewat skrip Windows)</option>
+              </select>
+            </label>
+            <div class="field">Folder tujuan
+              <div class="row">
+                <button type="button" class="btn" id="pickDest">Pilih folder</button>
+                <button type="button" class="btn small" id="clearDest" hidden>Batalkan</button>
+              </div>
+              <small id="destName"></small>
+              <small>Pemilihan folder langsung tersedia di Chrome/Edge versi terbaru. Jika tidak tersedia, file diunduh melalui browser.</small>
+            </div>
+          </div>
+          <p class="msg warning" id="rarNote" hidden>Catatan RAR: browser tidak dapat membuat RAR secara langsung. Aplikasi akan menyiapkan file sumber dan skrip <code>Buat-RAR.bat</code>. Jalankan skrip tersebut di Windows dengan WinRAR terpasang untuk membuat arsip RAR.</p>
+        </div>
+
+        <div class="actions">
+          <button type="button" class="btn" id="resetBtn">Kosongkan</button>
+          <button type="button" class="btn primary" id="toPreview">Periksa nama hasil →</button>
+        </div>
+      </section>
+
+      <section id="view-preview" hidden></section>
+      <section id="view-process" hidden></section>
+    </main>
+    <footer>File diproses di perangkat Anda. Tidak ada yang diunggah, dan file sumber tidak diubah.</footer>
+  </div>
+
+  <noscript>Aplikasi ini memerlukan JavaScript.</noscript>
+  <script src="js/jszip.min.js"></script>
+  <script src="js/core.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
