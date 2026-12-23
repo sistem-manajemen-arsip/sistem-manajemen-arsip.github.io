@@ -1,5 +1,5 @@
 /* Simpan aset aplikasi agar bisa dibuka offline. Naikkan VERSION setiap kali aset berubah. */
-const VERSION = 'arsip-v3';
+const VERSION = 'arsip-v4';
 const ASSETS = ['./', 'index.html', 'css/style.css', 'js/jszip.min.js', 'js/core.js', 'js/app.js',
   'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png'];
 
