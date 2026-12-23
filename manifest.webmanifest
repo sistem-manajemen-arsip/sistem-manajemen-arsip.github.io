@@ -1,6 +1,6 @@
 {
-  "name": "Arsip & Penamaan File",
-  "short_name": "Arsip File",
+  "name": "Sistem Manajemen Arsip",
+  "short_name": "Arsip",
   "lang": "id",
   "start_url": "./",
   "scope": "./",
@@ -8,7 +8,24 @@
   "background_color": "#eef1f7",
   "theme_color": "#eef1f7",
   "icons": [
-    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
-    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
-  ]
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "description": "Arsipkan banyak file dan folder sekaligus dengan nomor urut dan kode otomatis. File diproses di perangkat Anda, tanpa diunggah."
 }
