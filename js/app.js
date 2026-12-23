@@ -743,18 +743,48 @@
   };
   window.addEventListener('online', updateStatus);
   window.addEventListener('offline', updateStatus);
+  const LATER_KEY = 'pwa-install-later';
+  const LATER_DAYS = 7;
+  const card = $('#pwa-install-card');
+  const standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  // iPhone/iPad tidak punya prompt pasang otomatis. iPadOS mengaku sebagai Mac.
+  const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent)
+    || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+  function postponed() {
+    try { return Date.now() - Number(localStorage.getItem(LATER_KEY)) < LATER_DAYS * 86400000; }
+    catch (e) { return false; }
+  }
+  function hideInstall() {
+    card.hidden = true;
+    $('#installBtn').hidden = true;
+  }
+  async function install() {
+    if (!installPrompt) return;
+    const prompt = installPrompt;
+    installPrompt = null; // hanya bisa dipakai sekali
+    hideInstall();
+    await prompt.prompt();
+  }
+
   window.addEventListener('beforeinstallprompt', (e) => {
     e.preventDefault();
     installPrompt = e;
     $('#installBtn').hidden = false;
+    card.hidden = postponed();
   });
-  window.addEventListener('appinstalled', () => { $('#installBtn').hidden = true; });
-  $('#installBtn').addEventListener('click', async () => {
-    if (!installPrompt) return;
-    await installPrompt.prompt();
-    installPrompt = null;
-    $('#installBtn').hidden = true;
+  window.addEventListener('appinstalled', hideInstall);
+  $('#installBtn').addEventListener('click', install);
+  $('#btn-install-pwa').addEventListener('click', install);
+  $('#btn-install-later').addEventListener('click', () => {
+    card.hidden = true;
+    try { localStorage.setItem(LATER_KEY, String(Date.now())); } catch (e) { /* mode privat */ }
   });
+  if (isIos && !standalone && !postponed()) {
+    $('#pwa-install-text').textContent = 'Di Safari, ketuk tombol Bagikan, lalu pilih "Tambahkan ke Layar Utama".';
+    $('#btn-install-pwa').hidden = true;
+    card.hidden = false;
+  }
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
     navigator.serviceWorker.register('sw.js').catch(() => {});
     navigator.serviceWorker.ready.then(() => { offlineReady = true; updateStatus(); });
